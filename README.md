@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.2.5</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.0</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.2.5"><b>Download Kiln 0.2.5</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.0"><b>Download Kiln 0.3.0</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -32,8 +32,8 @@ keyboard, the mouse or a game controller.
 - Android's Download, Documents, Movies, DCIM and Music folders are kept on your Mac, inside the instance: a photo
   taken in Android is in Finder at once (**Android Folders** in the toolbar), and a file you put there is in Android.
   Other files dropped on the window go to Download.
-- Root with Magisk, for each instance that needs it (Device > **Root with Magisk** in the player). Kiln downloads
-  Magisk from its author's page when you turn it on.
+- Root with Magisk, for each instance that needs it (instance settings > **Advanced** > **Root (Magisk)**, or Device >
+  **Root with Magisk** in the player). Kiln downloads Magisk from its author's page when you turn it on.
 - Google apps are not included, but can be added with **Install Zip** (see [About the Android image](#about-the-android-image)).
 
 ### Games
@@ -60,8 +60,12 @@ keyboard, the mouse or a game controller.
 - Controllers mapped to touches, for games without controller support: buttons, triggers and the directional pad can
   tap, a stick can drive a joystick, and the other stick can turn the camera. Pick them in the mapping editor.
 - Anti-aliasing in games, as on a phone: games such as PUBG Mobile at HD quality draw it correctly.
-- Refresh rates up to 180 Hz. The screen's rate follows what is shown, as on phones with adaptive displays: a still
-  screen slows down and a game gets the rate it runs at.
+- Refresh rates up to 180 Hz (180 Hz is experimental: the frame rate may drop). The screen's rate follows what is shown, as
+  on phones with adaptive displays: a still screen slows down and a game gets the rate it runs at.
+- Upscaling in the player: **MetalFX** or **FSR 1.0** enlarge the picture to the window with sharper detail, so an instance
+  can run at a lower resolution (there is a 900p option) and still look good on a larger window.
+- A performance overlay (⌥⌘F): the frame rate and frame time, and in its full form a frame-time graph, 1% and 0.1% lows,
+  the Mac's GPU and the processes' load, and the Android's own CPU and memory.
 
 ### Instances
 
@@ -87,7 +91,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.2.5.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.2.5)
+1. Download `Kiln-0.3.0.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.0)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -130,7 +134,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 
 | Task | How |
 | --- | --- |
-| Create an instance | **+** in the launcher, then choose the phone, screen and performance in its settings |
+| Create an instance | **+** in the launcher, then choose the phone, screen and performance in its settings (tabs **General**, **Device**, **Network**, **Advanced**; **Save** applies them at the next start) |
 | Update an instance's Android | **Update Android** in the launcher, with the instance stopped |
 | Back, Home, Recents | Toolbar buttons. Middle click is Home |
 | Long press | Right click |
@@ -138,13 +142,18 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Install an app | **Install APK** in the toolbar, or drop it on the window |
 | Copy a file into Android | Drop it on the window: it goes to Download |
 | Open Android's folders on the Mac | **Android Folders** in the player's toolbar or the launcher |
-| Root with Magisk | Device > **Root with Magisk** in the player |
+| Root with Magisk | Instance settings > **Advanced** > **Root (Magisk)**, or Device > **Root with Magisk** in the player |
+| Change the Wi-Fi name, access point, MAC or home network | Instance settings > **Network** |
+| Enlarge the picture with an upscaler | Instance settings > **Device** > **Upscaling**, or View > **Upscaling** while it runs |
+| Choose the picture Android's camera shows without a webcam | Instance settings > **General** > Camera > **Still image** |
+| Show the performance overlay | View > **Performance HUD** (⌥⌘F): off, compact, full |
+| Send what you do in one instance to the others | View > **Mirror Input to Other Instances** (⌥⌘M) |
 | Receive an SMS | Device > **Receive SMS…** in the player |
 | Install a flashable zip, such as GApps | **Install Zip** in the launcher, with the instance stopped |
 | Open the recovery | **Recovery** in the launcher, with the instance stopped |
 | Run a GSI instead of Kiln's Android | The arrow next to **+**, then **New Instance with a GSI…** |
-| Set the storage size | Instance settings > **Storage**, before the first start |
-| Set the SIM's country | Instance settings > **SIM**. **New** generates another SIM |
+| Set the storage size | Instance settings > **General** > **Storage**, before the first start |
+| Set the SIM's country | Instance settings > **Network** > **SIM**. **New** generates another SIM |
 | Map keys for a game | Open the game, then **Key Mapping** in the toolbar (⌘K) |
 | Turn a game's mapping on or off | ⌃⌥ (Control+Option) or F10. A game opens with its mapping off |
 | Use mouse and keyboard as on a PC | Key Mapping > **Mouse and keyboard mode**, then ⌃⌥ |
@@ -162,6 +171,50 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Collect logs for a bug report | **Error Report** in the launcher |
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
+
+## What's new in 0.3.0
+
+- **Settings in four tabs, with Save and Cancel.** **General** (performance, storage, camera, microphone, GPS), **Device** (the phone
+  model, its screen and upscaling), **Network** (Wi-Fi and SIM) and **Advanced** (CPUs, memory, adb, root, exact screen size,
+  refresh rate, VSync, the phone's strings and the GPU). Nothing is applied until you click **Save**; changes wait if you pick another
+  instance in the list.
+- **Root (Magisk) in Advanced.** Magisk is now v31.1. Root also works on instances whose Android was moved between builds.
+- **Change the network.** The Wi-Fi name, the access point's address (BSSID), the Wi-Fi MAC address and the home network (192.168.N.x) can
+  be set per instance, in **Network** or with `kilnctl set`. The MAC keeps the form `02:XX:XX:00:00:00`, the only one Android can use.
+- **Upscalers.** **MetalFX** (Apple) and **FSR 1.0** (AMD), per instance, and changeable while it runs (View > Upscaling). They enlarge the
+  picture when the window is larger than the instance's screen; they do nothing otherwise, and the overlay says so. A new **900p**
+  resolution sits between 720p and 1080p.
+- **Performance overlay** (⌥⌘F): compact (frame rate and frame time) or full (frame-time graph, 1% and 0.1% lows, stutters, frames the
+  renderer made but the window never showed, GPU, CPU and memory on the Mac, and the Android's CPU and memory).
+- **The camera works like a phone's.** Android now sees a camera with a phone's orientation, and Kiln turns the picture with Android's screen, so it
+  shows upright in portrait and in landscape apps, and it has a phone's 12-megapixel 4:3 sensor (4000×3000): photos in 16:9, 3:2 or 1:1 are cut from it, as a phone's camera does. You can also **choose the picture** Android's camera shows when the webcam is not used
+  (instance settings > **General** > Camera > **Still image**, also while Android runs): the whole picture is kept at the camera's own shape, over a blurred copy of itself.
+- **Games start faster the first time.** On our test Mac with Genshin Impact, the shader step on a Vulkan profile went from about 15 minutes
+  to under 2, and the game no longer seems frozen at the end of it; on an OpenGL ES profile that step went from minutes to seconds.
+  Other games were not measured.
+- **Full screen keeps the toolbar out of sight, not gone:** move the pointer to the top edge and it comes down.
+- **Mirror input** (⌥⌘M): what you do in one instance's window is sent to the other running instances too.
+- **VSync** is the new name of "Sync to display", and it is on by default (turn it off per instance if you prefer less delay). 180 Hz is marked experimental.
+- **Kiln closes by itself** when it has no window and no instance is running; with an instance running it stays in the Dock as before.
+- **Instance folders are private to your user.**
+- **Download a GSI from the app.** The **+** menu has **New Instance with a Downloaded GSI**: Android 17 or Android 16 (AOSP, from
+  Google). Kiln downloads it, checks its size and checksum, and installs it in a new instance. The Android disk is bigger now (an
+  8 GB `super` partition), so a large GSI fits. A GSI from a phone maker (Samsung, Xiaomi) may not boot: it needs parts of the
+  maker's own system that Kiln does not have.
+- **A GSI presents the chosen phone.** Its model, brand, manufacturer, device name and build fingerprint are the ones of the instance's phone
+  (a new GSI instance restarts once on its first start to apply them), and its default network is the Wi-Fi, not a wired connection.
+- **Scrolling follows the device.** Two fingers on a trackpad scroll the way macOS's setting says (natural scrolling or not), and a mouse
+  wheel scrolls the physical way, whichever macOS setting is on. **Invert scroll direction** (Settings, General) turns either around.
+- **An HTTP proxy for Android** (Settings, Network): a host and a port, applied when the instance starts. Apps that use Android's system
+  proxy go through it, such as browsers; apps that open their own connections, such as most games and VPNs, ignore it. `kilnctl set <instance> proxy host:port`, or `off`.
+- **A new icon,** in Apple's Liquid Glass style. Each running instance's Dock icon has a small glowing cube in a colour of its own, chosen in
+  Settings, General (**Dock icon colour**) or with `kilnctl set <instance> icon-color <colour>`; by default the colour comes from the instance's name.
+- **A tidier launcher:** wider, aligned settings and a roomier instance list.
+- **Holding the mouse is steadier.** The key that frees the pointer no longer works the wrong way round after Kiln loses the focus, and
+  a mapping that holds the mouse brings the pointer into the window first, instead of leaving it where it was.
+- **A key already used in a mapping offers a modifier.** Pressing Q for a second control suggests ⇧Q (or ⌃Q, ⌥Q) instead of refusing.
+- **A leaner Android image:** the wallpaper picker, Device Diagnostics, Storage Manager and Lineage's backgrounds are gone (about 90 MB).
+- This version has a new Android: use **Update Android** on your instances.
 
 ## What's new in 0.2.5
 
@@ -240,6 +293,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 ## Known limitations
 
 - Keep backups of anything important inside an instance.
+- Install Zip on an instance made from a GSI first makes the GSI's system ready (it grows the partition and separates the blocks the image shares), which takes a minute more the first time. It was tested with NikGapps on Android 17; that the Google apps then run and sign in was not.
 - Kiln has only been tested in full on macOS 27. It starts on macOS 14 and later, but complete sessions on macOS 14 to
   26 have not been tested. Reports are welcome.
 - M1 and M2 Macs have not been tested. If you have one, please tell us whether Kiln works.
@@ -251,6 +305,12 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 - A file put in the Mac's DCIM, Movies or Music while Android runs shows in galleries after the next start; file
   managers see it at once.
 - Some apps and games refuse to run with root, and Magisk's ways of hiding it are not tested by Kiln.
+- The camera sends 12 MP frames at 15 frames per second, so the preview is not as smooth as a phone's. A still image or a webcam is scaled up to the sensor's size: the real detail is the picture's own. Aperture, the camera app in the image, keeps its preview at 4:3 whatever its 4:3 / 16:9 button says; the photos it saves do follow the button (4000×3000 or 4000×2250).
+- The webcam's picture is cropped to the screen's shape, as on a phone: in a portrait app a landscape webcam shows a narrower, taller part of the picture. A tablet instance gets a portrait-shaped preview, upright.
+- Upscaling is spatial only (MetalFX and FSR 1.0): upscalers that need a game's depth and motion data (DLSS, FSR 2 and later, XeSS) are
+  not possible, because Kiln only receives the finished picture.
+- In the performance overlay, the memory shown for QEMU is the figure macOS reports for the process, which can be several GB higher than
+  what it holds in memory (it is about the size of the Android's RAM above it). The Android's own figures are accurate.
 - Hardware-backed key storage is available only in instances created with 0.0.9.2 or later.
 - Some games may show graphics glitches. Please report the game, its graphics profile and a screenshot.
 - The Android reports OpenGL ES 3.2 and the Android Extension Pack, but Kiln's graphics engine is OpenGL ES 3.1 and has no geometry
@@ -258,8 +318,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 - OpenGL ES games can drop below 60 fps in their heaviest scenes, and Genshin Impact's menu can be slow on an OpenGL ES
   profile. Vulkan profiles, such as Adreno 740, are usually smoother.
 - Genshin Impact on an OpenGL ES profile may close after a long session. Vulkan profiles are not affected.
-- A GSI shows its own device name instead of the chosen phone, and its adb cannot be used. Use **Shell** in the launcher
-  instead.
+- A GSI's adb cannot be used. Use **Shell** in the launcher instead.
 - The storage size is set once, before the instance's first start.
 - `adb root` is not available. `adb shell` works without setting up a key.
 - On the first boot, Android may briefly show a "Limited connection" notice while the network starts.
@@ -300,8 +359,8 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.2.5.dmg` | The app, including the Android 16 image |
-| `Kiln-0.2.5-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `Kiln-0.3.0.dmg` | The app, including the Android 16 image |
+| `Kiln-0.3.0-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
 | `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |
