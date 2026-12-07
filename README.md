@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.0</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.1</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.0"><b>Download Kiln 0.3.0</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.1"><b>Download Kiln 0.3.1</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -91,7 +91,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.0.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.0)
+1. Download `Kiln-0.3.1.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.1)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -171,6 +171,15 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Collect logs for a bug report | **Error Report** in the launcher |
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
+
+## What's new in 0.3.1
+
+- **Two-finger scrolling on the trackpad follows your fingers and flings like a phone.** In 0.3.0 each movement became a short, fixed swipe, so a scroll
+  went in steps and stopped dead. Now the touch in Android follows the gesture one to one and lifts when your fingers do, so Android scrolls
+  and flings with its own physics. A mouse wheel scrolls as before, and **Invert scroll direction** (Settings, General) still turns either around.
+  A gesture that goes past the edge of the screen lifts there and lets Android finish the scroll, and the pointer's own moves no longer pull the
+  touch back to where the gesture began (a quick movement used to return to the start).
+- No new Android: this version updates in place, and **Update Android** is not needed.
 
 ## What's new in 0.3.0
 
@@ -359,8 +368,8 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.0.dmg` | The app, including the Android 16 image |
-| `Kiln-0.3.0-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `Kiln-0.3.1.dmg` | The app, including the Android 16 image |
+| `Kiln-0.3.1-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
 | `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |
