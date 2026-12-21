@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.2</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.2.1</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2"><b>Download Kiln 0.3.2</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.1"><b>Download Kiln 0.3.2.1</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -93,7 +93,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.2.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2)
+1. Download `Kiln-0.3.2.1.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.1)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -153,7 +153,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Show the performance overlay | View > **Performance HUD** (⌥⌘F): off, compact, full |
 | Send what you do in one instance to the others | View > **Mirror Input to Other Instances** (⌥⌘M) |
 | Send an instance's network through a proxy | Instance settings > **Network** > **Proxy**. Paste `socks5://host:port:user:password` into **Host** |
-| Change the Mac's speakers while it runs | Device > **Sound Output** in the player |
+| Change the Mac's speakers or microphone while it runs | Device > **Sound Output** or **Microphone Input** in the player |
 | Receive an SMS | Device > **Receive SMS…** in the player |
 | Install a flashable zip, such as GApps | **Install Zip** in the launcher, with the instance stopped |
 | Open the recovery | **Recovery** in the launcher, with the instance stopped |
@@ -178,6 +178,16 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
 
+## What's new in 0.3.2.1
+
+- The microphone can be turned on and off while Android runs: switch it in the instance settings and click **Save**. The setting no
+  longer waits for a restart. An instance that was already running when you installed this version needs one restart first.
+- The microphone's input device sits with the sound output in the settings, and Device > **Microphone Input** in the instance window
+  switches it, as **Sound Output** does for the speakers.
+- Fixed: turning the microphone off in the player left its connection to Android open, so turning it on again did not work.
+
+The Android is the same build as 0.3.2, so Kiln's own update downloads only the app (about 35 MB).
+
 ## What's new in 0.3.2
 
 - Proxy for an instance (Settings > Network > Proxy, or `kilnctl set <instance> proxy=...`). Kiln sends all of the instance's TCP traffic
@@ -193,7 +203,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
   existing instance and click **Update Android** to move it to the new build. Its data stays.
 - The settings screen no longer locks while an instance runs. Sound output, microphone device, scroll direction, upscaling, minimum
   background use, Dock icon color and battery mode apply when you click **Save**. The other rows are greyed out, and a click on one says
-  it applies at the next start. In the instance window, Device > **Sound Output** switches the Mac's speakers.
+  it applies at the next start. In the instance window, Device > **Sound Output** and **Microphone Input** switch the Mac's devices.
 - Duplicate an instance (the launcher button, or `kilnctl duplicate`): a copy with its own adb port and phone identity.
 - Installing a GSI asks for the storage size first (64 GB and up, which leaves room for the grown system). `kilnctl gsi-fit` makes a GSI's
   system disk smaller.
@@ -399,9 +409,9 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.2.dmg` | The app, including the Android 16 image |
-| `Kiln-Android-12L-1797800746.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`) |
-| `Kiln-0.3.2-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
-| `SHA256SUMS.txt` | Checksums of the disk image, the app zip and the Android 12L image |
+| `Kiln-0.3.2.1.dmg` | The app, including the Android 16 image |
+| `Kiln-Android-12L-1797800746.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`; it stays on the [0.3.2 release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2)) |
+| `Kiln-0.3.2.1-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |
