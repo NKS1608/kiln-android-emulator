@@ -16,7 +16,7 @@
   <img src="assets/android-home.png" width="300" alt="Android 16 running in Kiln">
 </p>
 
-Kiln runs Android 16 in a window on your Mac. Each instance behaves like a separate phone, with its own apps, settings
+Kiln runs Android 16 in a window on your Mac. Android 12L is an optional download. Each instance behaves like a separate phone, with its own apps, settings
 and device identity, and you can run several at once. Graphics run on your Mac's GPU, and games can be played with the
 keyboard, the mouse or a game controller.
 
@@ -26,6 +26,7 @@ keyboard, the mouse or a game controller.
 
 - Android 16, built by the Kiln project and included in the app. A new instance starts in about half a minute and
   opens directly on the home screen.
+- Android 12L (LineageOS 19.1) is a preview you download from the launcher when you want it: **New Instance with Another Android Version…**.
 - Apps and games get OpenGL ES 3.1 and Vulkan, drawn by your Mac's GPU.
 - Install `.apk`, `.xapk`, `.apkm` and `.apks` files from the toolbar, or drop them on the window. Split APKs are
   combined for you.
@@ -74,6 +75,7 @@ keyboard, the mouse or a game controller.
 - Each instance has its own SIM card (39 operators in 15 countries, or none), phone number, IMEI, serial number and
   Wi-Fi network, and you can change the operator, the number and the IMEI. Its battery charges and drains like a real
   one.
+- A proxy for each instance: SOCKS5 or HTTP CONNECT, with a login if the proxy asks for one.
 - Receive SMS from a number or a name (Device > **Receive SMS…** in the player), for sign-up codes and tests.
 - GPS at a place you choose, or along a route you import in the player (a GPX file or a list of coordinates), on
   foot, by bicycle, by car or at the times recorded in the file.
@@ -118,6 +120,8 @@ version has the same Android as yours, only the app is downloaded (about 30 MB) 
 
 ## About the Android image
 
+The Android 12L preview is LineageOS 19.1, built the same way and signed with the same keys. Root does not work on it yet, and its camera and audio have had less testing than Android 16's.
+
 The included Android is LineageOS 23.2 (Android 16), built from source by the Kiln project and signed with Kiln's own
 keys. Thanks to jqssun's [android-lineage-qemu](https://github.com/jqssun/android-lineage-qemu), whose images earlier
 versions of Kiln used.
@@ -134,7 +138,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 
 | Task | How |
 | --- | --- |
-| Create an instance | **+** in the launcher, then choose the phone, screen and performance in its settings (tabs **General**, **Device**, **Network**, **Advanced**; **Save** applies them at the next start) |
+| Create an instance | **+** in the launcher, then choose the phone, screen and performance in its settings (tabs **General**, **Device**, **Network**, **Advanced**; **Save** applies them at the next start, except a few that apply at once while it runs) |
 | Update an instance's Android | **Update Android** in the launcher, with the instance stopped |
 | Back, Home, Recents | Toolbar buttons. Middle click is Home |
 | Long press | Right click |
@@ -148,6 +152,8 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Choose the picture Android's camera shows without a webcam | Instance settings > **General** > Camera > **Still image** |
 | Show the performance overlay | View > **Performance HUD** (⌥⌘F): off, compact, full |
 | Send what you do in one instance to the others | View > **Mirror Input to Other Instances** (⌥⌘M) |
+| Send an instance's network through a proxy | Instance settings > **Network** > **Proxy**. Paste `socks5://host:port:user:password` into **Host** |
+| Change the Mac's speakers or microphone while it runs | Device > **Sound Output** or **Microphone Input** in the player |
 | Receive an SMS | Device > **Receive SMS…** in the player |
 | Install a flashable zip, such as GApps | **Install Zip** in the launcher, with the instance stopped |
 | Open the recovery | **Recovery** in the launcher, with the instance stopped |
@@ -174,32 +180,28 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 
 ## What's new in 0.3.2
 
-After installing, open each existing instance's page and use **Update Android** to move it to the new Android 16 build (your data stays).
+- Proxy for an instance (Settings > Network > Proxy, or `kilnctl set <instance> proxy=...`). Kiln sends all of the instance's TCP traffic
+  through a SOCKS5 or HTTP CONNECT proxy on your Mac or your network, with or without a login, whether or not the app reads Android's proxy
+  setting. The proxy resolves names; neither Android nor your Mac does. UDP (other than DNS) and IPv6 are blocked while a proxy is set, and if
+  the proxy stops answering the instance has no network instead of a direct one. Paste `socks5://host:port:user:password` (or `http://...`)
+  into the Host field and Kiln fills the other fields. **Copy** and **Clear** are under them. This replaces the HTTP proxy setting of earlier
+  versions. The proxy needs the instance's window open, so `kilnctl start --headless` has none.
+- Android 12L (LineageOS 19.1) as an optional download, marked preview. It is not inside the app: **New Instance with Another Android
+  Version…** downloads it (about 870 MB, checked against the release's signature) and creates an instance from it. **Update Android**
+  works on it as on Android 16 and keeps the instance's data. Root (Magisk) does not start on it yet.
+- A new Android 16 build. Both Androids are signed `user` builds with release keys and report Kiln's own hardware name. Open each
+  existing instance and click **Update Android** to move it to the new build. Its data stays.
+- The settings screen no longer locks while an instance runs. Sound output, microphone device, scroll direction, upscaling, minimum
+  background use, Dock icon color and battery mode apply when you click **Save**. The other rows are greyed out, and a click on one says
+  it applies at the next start. In the instance window, Device > **Sound Output** and **Microphone Input** switch the Mac's devices.
+- Duplicate an instance (the launcher button, or `kilnctl duplicate`): a copy with its own adb port and phone identity.
+- Installing a GSI asks for the storage size first (64 GB and up, which leaves room for the grown system). `kilnctl gsi-fit` makes a GSI's
+  system disk smaller.
+- The terminals in the launcher use a Rust agent in the guest, with four terminals and one agent lock across processes.
+- Fixed: an input freeze; root (Magisk) on instances whose image is not the one inside the app; the camera channel reported a failed write
+  once a second and now reports it once per episode.
 
-- **Send an instance's network through a proxy on your Mac** (Settings, Network, Proxy; `kilnctl set <instance> proxy ...`). SOCKS5 or HTTP
-  CONNECT, with or without a login, for all of the instance's TCP traffic, not only for apps that read Android's proxy setting. Names are
-  resolved by the proxy, never by Android or your Mac. While a proxy is set, UDP (other than DNS) and IPv6 are blocked, and if the tunnel
-  stops the instance has no network instead of a direct one. The password is stored with the instance and never written to a log.
-  This replaces the HTTP-proxy-by-setting of earlier versions.
-  The Host field takes a pasted `socks5://host:port:user:password` (or `http://...`) and fills the rest; **Copy** and **Clear** sit under the fields.
-- **Android 12L (LineageOS 19.1) as an optional download (preview).** It is not inside the app: **New Instance with Another Android
-  Version…** downloads it (about 870 MB, checked against the release's signature) and makes an instance from it. **Update Android** works on
-  it like on Android 16, and keeps the instance's data (on 12L `/data` lives on the system disk, and is carried over too).
-- **A new Android 16 build:** both Androids are `user` builds signed with release keys and report Kiln's own hardware name. After
-  installing, open each existing instance's page and use **Update Android** to move it to the new build (your data stays).
-- **Duplicate an instance** (launcher button, `kilnctl duplicate`): a copy with its own adb port and phone identity.
-- **GSI installs ask for the storage size first** (64 GB and up, room for the grown system), and `kilnctl gsi-fit` makes a GSI's system
-  disk smaller.
-- **Settings you can change while Android runs.** The settings screen no longer locks: sound output and microphone device, scroll
-  direction, upscaling, minimum background use, Dock icon colour and battery mode apply when you click **Save**; the rest (CPUs, memory,
-  device identity, screen size, network, SIM, root and the like) are greyed out until the instance stops. **Device > Sound Output** in the
-  instance window switches the Mac output at once.
-- Terminals in the launcher use a Rust agent in the guest, with four terminals and one agent lock across processes.
-- Fixes: an input freeze; root (Magisk) on instances whose image is not the one inside the app; the camera channel now reports a failed
-  write once per episode instead of once a second.
-
-Known limits: root (Magisk) does not start on Android 12L; Generic System Images from phone makers (One UI and the like)
-can fail to boot; the proxy needs the instance's window open (the Kiln Player), so `kilnctl start --headless` has no tunnel.
+Generic System Images from phone makers (One UI and similar) can fail to boot.
 
 ## What's new in 0.3.1
 
