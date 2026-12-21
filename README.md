@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.2.1</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.2.2</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.1"><b>Download Kiln 0.3.2.1</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.2"><b>Download Kiln 0.3.2.2</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -33,8 +33,8 @@ keyboard, the mouse or a game controller.
 - Android's Download, Documents, Movies, DCIM and Music folders are kept on your Mac, inside the instance: a photo
   taken in Android is in Finder at once (**Android Folders** in the toolbar), and a file you put there is in Android.
   Other files dropped on the window go to Download.
-- Root with Magisk, for each instance that needs it (instance settings > **Advanced** > **Root (Magisk)**, or Device >
-  **Root with Magisk** in the player). Kiln downloads Magisk from its author's page when you turn it on.
+- Root, for each instance that needs it (instance settings > **Advanced** > **Root**, or Device > **Root** in the player), with
+  **KernelSU** or **Magisk**. Kiln downloads what the method needs when you turn it on. KernelSU is the default.
 - Google apps are not included, but can be added with **Install Zip** (see [About the Android image](#about-the-android-image)).
 
 ### Games
@@ -93,7 +93,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.2.1.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.1)
+1. Download `Kiln-0.3.2.2.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.2)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -120,7 +120,7 @@ version has the same Android as yours, only the app is downloaded (about 30 MB) 
 
 ## About the Android image
 
-The Android 12L preview is LineageOS 19.1, built the same way and signed with the same keys. Root does not work on it yet, and its camera and audio have had less testing than Android 16's.
+The Android 12L preview is LineageOS 19.1, built the same way and signed with the same keys. Root (KernelSU) works on it, and its camera and audio have had less testing than Android 16's.
 
 The included Android is LineageOS 23.2 (Android 16), built from source by the Kiln project and signed with Kiln's own
 keys. Thanks to jqssun's [android-lineage-qemu](https://github.com/jqssun/android-lineage-qemu), whose images earlier
@@ -146,7 +146,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Install an app | **Install APK** in the toolbar, or drop it on the window |
 | Copy a file into Android | Drop it on the window: it goes to Download |
 | Open Android's folders on the Mac | **Android Folders** in the player's toolbar or the launcher |
-| Root with Magisk | Instance settings > **Advanced** > **Root (Magisk)**, or Device > **Root with Magisk** in the player |
+| Root (KernelSU or Magisk) | Instance settings > **Advanced** > **Root**, or Device > **Root** in the player |
 | Change the Wi-Fi name, access point, MAC or home network | Instance settings > **Network** |
 | Enlarge the picture with an upscaler | Instance settings > **Device** > **Upscaling**, or View > **Upscaling** while it runs |
 | Choose the picture Android's camera shows without a webcam | Instance settings > **General** > Camera > **Still image** |
@@ -178,6 +178,20 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
 
+## What's new in 0.3.2.2
+
+- **Root with KernelSU.** KernelSU is built into the Android kernel, so there is no boot image to patch and nothing to set up inside
+  Android: turn on **Root** for the instance, let Kiln add it once Android is up, restart, then allow the apps you want in the KernelSU
+  app's Superuser tab. It works on Android 16 and on the 12L preview. Kiln downloads the kernel (`Kiln-KernelSU-v3.3.2-2b7eda54.Image`,
+  from the [kernelsu release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/kernelsu), built from the source in this
+  repository) and KernelSU's app from its author's page. New instances use KernelSU; instances that already had root on keep Magisk. Pick
+  the method in **Advanced**, next to the root switch. `kilnctl root <instance> on [kernelsu|magisk]`.
+- Fixed: root with Magisk did not give `su`. Magisk's daemon stops at boot until its app has run its "additional setup", which
+  nothing did. Kiln now opens the app, taps through it and lets Android restart once, the first time an instance starts with Magisk. The
+  instance's window must be open for it (`kilnctl start --headless` does not do it).
+
+The Android is the same build as 0.3.2.1, so Kiln's own update downloads only the app (about 35 MB).
+
 ## What's new in 0.3.2.1
 
 - The microphone can be turned on and off while Android runs: switch it in the instance settings and click **Save**. The setting no
@@ -198,7 +212,7 @@ The Android is the same build as 0.3.2, so Kiln's own update downloads only the 
   versions. The proxy needs the instance's window open, so `kilnctl start --headless` has none.
 - Android 12L (LineageOS 19.1) as an optional download, marked preview. It is not inside the app: **New Instance with Another Android
   Version…** downloads it (about 870 MB, checked against the release's signature) and creates an instance from it. **Update Android**
-  works on it as on Android 16 and keeps the instance's data. Root (Magisk) does not start on it yet.
+  works on it as on Android 16 and keeps the instance's data.
 - A new Android 16 build. Both Androids are signed `user` builds with release keys and report Kiln's own hardware name. Open each
   existing instance and click **Update Android** to move it to the new build. Its data stays.
 - The settings screen no longer locks while an instance runs. Sound output, microphone device, scroll direction, upscaling, minimum
@@ -334,7 +348,7 @@ Generic System Images from phone makers (One UI and similar) can fail to boot.
 - **Android's folders on your Mac:** Download, Documents, Movies, DCIM and Music live inside the instance on your Mac.
   What an instance already has in them moves there at its first start with this version.
 - **Drag and drop:** apps dropped on the window are installed, other files go to Download.
-- **Root with Magisk,** per instance.
+- **Root with KernelSU or Magisk,** per instance.
 - **SMS and SIM:** receive SMS, and change the SIM's operator, phone number and IMEI.
 - **Disk space:** what Android deletes is returned to your Mac.
 - Restarting Android from inside it (Settings, or an app) no longer ends in the recovery.
@@ -354,7 +368,7 @@ Generic System Images from phone makers (One UI and similar) can fail to boot.
 - Calls and sending SMS are not supported; SMS can be received. Bluetooth is virtual and cannot pair with real devices.
 - A file put in the Mac's DCIM, Movies or Music while Android runs shows in galleries after the next start; file
   managers see it at once.
-- Some apps and games refuse to run with root, and Magisk's ways of hiding it are not tested by Kiln.
+- Some apps and games refuse to run with root, and the ways of hiding it (Magisk's DenyList, KernelSU's unmount) are not tested by Kiln.
 - The camera sends 12 MP frames at 15 frames per second, so the preview is not as smooth as a phone's. A still image or a webcam is scaled up to the sensor's size: the real detail is the picture's own. Aperture, the camera app in the image, keeps its preview at 4:3 whatever its 4:3 / 16:9 button says; the photos it saves do follow the button (4000×3000 or 4000×2250).
 - The webcam's picture is cropped to the screen's shape, as on a phone: in a portrait app a landscape webcam shows a narrower, taller part of the picture. A tablet instance gets a portrait-shaped preview, upright.
 - Upscaling is spatial only (MetalFX and FSR 1.0): upscalers that need a game's depth and motion data (DLSS, FSR 2 and later, XeSS) are
@@ -409,9 +423,10 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.2.1.dmg` | The app, including the Android 16 image |
+| `Kiln-0.3.2.2.dmg` | The app, including the Android 16 image |
+| `Kiln-KernelSU-v3.3.2-2b7eda54.Image` | The kernel with KernelSU built in, on the [kernelsu release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/kernelsu); Kiln downloads it when root with KernelSU is turned on |
 | `Kiln-Android-12L-1797800746.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`; it stays on the [0.3.2 release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2)) |
-| `Kiln-0.3.2.1-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `Kiln-0.3.2.2-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
 | `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |

@@ -1,4 +1,4 @@
-Kiln open-source parts (kiln revision 6054f90)
+Kiln open-source parts (kiln revision 679ab0e)
 
 QEMU: upstream v11.1.2 (https://gitlab.com/qemu-project/qemu) plus the files in qemu/. Apply them with
   scripts/apply-qemu.sh <qemu source dir>
@@ -14,4 +14,6 @@ built by the Android tree with its own configuration, plus Kiln's modules and ch
   kernel/kiln_cpufreq  the posed phone's CPU frequencies (cpufreq from the device tree)
   kernel/virt_wifi     the change to Linux's virt_wifi driver
   kernel/kiln_kernel.config  options Kiln adds to the device's configuration (TARGET_KERNEL_CONFIG_EXT): virtio-9p
+  kernel/ksu/build.sh  the same kernel with KernelSU (https://github.com/tiann/KernelSU, GPL-2.0, tag v3.3.2) built in, the
+                       kernel Kiln downloads for root; run in the image build's container (its header says how)
 Built with KBUILD_BUILD_USER=kiln KBUILD_BUILD_HOST=kiln.
