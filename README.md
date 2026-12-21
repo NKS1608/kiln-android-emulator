@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.1</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.2</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.1"><b>Download Kiln 0.3.1</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2"><b>Download Kiln 0.3.2</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -91,7 +91,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.1.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.1)
+1. Download `Kiln-0.3.2.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -171,6 +171,35 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Collect logs for a bug report | **Error Report** in the launcher |
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
+
+## What's new in 0.3.2
+
+After installing, open each existing instance's page and use **Update Android** to move it to the new Android 16 build (your data stays).
+
+- **Send an instance's network through a proxy on your Mac** (Settings, Network, Proxy; `kilnctl set <instance> proxy ...`). SOCKS5 or HTTP
+  CONNECT, with or without a login, for all of the instance's TCP traffic, not only for apps that read Android's proxy setting. Names are
+  resolved by the proxy, never by Android or your Mac. While a proxy is set, UDP (other than DNS) and IPv6 are blocked, and if the tunnel
+  stops the instance has no network instead of a direct one. The password is stored with the instance and never written to a log.
+  This replaces the HTTP-proxy-by-setting of earlier versions.
+  The Host field takes a pasted `socks5://host:port:user:password` (or `http://...`) and fills the rest; **Copy** and **Clear** sit under the fields.
+- **Android 12L (LineageOS 19.1) as an optional download (preview).** It is not inside the app: **New Instance with Another Android
+  Version…** downloads it (about 870 MB, checked against the release's signature) and makes an instance from it. **Update Android** works on
+  it like on Android 16, and keeps the instance's data (on 12L `/data` lives on the system disk, and is carried over too).
+- **A new Android 16 build:** both Androids are `user` builds signed with release keys and report Kiln's own hardware name. After
+  installing, open each existing instance's page and use **Update Android** to move it to the new build (your data stays).
+- **Duplicate an instance** (launcher button, `kilnctl duplicate`): a copy with its own adb port and phone identity.
+- **GSI installs ask for the storage size first** (64 GB and up, room for the grown system), and `kilnctl gsi-fit` makes a GSI's system
+  disk smaller.
+- **Settings you can change while Android runs.** The settings screen no longer locks: sound output and microphone device, scroll
+  direction, upscaling, minimum background use, Dock icon colour and battery mode apply when you click **Save**; the rest (CPUs, memory,
+  device identity, screen size, network, SIM, root and the like) are greyed out until the instance stops. **Device > Sound Output** in the
+  instance window switches the Mac output at once.
+- Terminals in the launcher use a Rust agent in the guest, with four terminals and one agent lock across processes.
+- Fixes: an input freeze; root (Magisk) on instances whose image is not the one inside the app; the camera channel now reports a failed
+  write once per episode instead of once a second.
+
+Known limits: root (Magisk) does not start on Android 12L; Generic System Images from phone makers (One UI and the like)
+can fail to boot; the proxy needs the instance's window open (the Kiln Player), so `kilnctl start --headless` has no tunnel.
 
 ## What's new in 0.3.1
 
@@ -368,8 +397,9 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.1.dmg` | The app, including the Android 16 image |
-| `Kiln-0.3.1-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
-| `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
+| `Kiln-0.3.2.dmg` | The app, including the Android 16 image |
+| `Kiln-Android-12L-1797800746.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`) |
+| `Kiln-0.3.2-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `SHA256SUMS.txt` | Checksums of the disk image, the app zip and the Android 12L image |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |
