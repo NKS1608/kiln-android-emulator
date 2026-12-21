@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.2.3</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.3</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.3"><b>Download Kiln 0.3.2.3</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.3"><b>Download Kiln 0.3.3</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -93,7 +93,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.2.3.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.3)
+1. Download `Kiln-0.3.3.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.3)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -177,6 +177,14 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Collect logs for a bug report | **Error Report** in the launcher |
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
+
+## What's new in 0.3.3
+
+- Fixed: an instance with root did not start after **Update Android**. Its root kit still held the old Android's boot settings, so Android stopped at "vbmeta digest mismatch" and restarted without end. The root kit is now made again whenever the instance's Android changes.
+- **Root with KernelSU is ready at the first start.** Kiln makes the root kit before Android starts and installs KernelSU's app once it is up, so turning root on no longer needs a restart. If the kernel cannot be downloaded (no connection), the instance starts without root and Kiln offers the old way, with the restart.
+- **A window for updates.** When a newer Kiln or a newer Android image is out, a window shows what is new in it, once for each version. **Check for Updates…** shows it again, the sidebar's **What's New** link too, and **Update Android** on an instance now shows the latest release notes before it asks.
+
+Android 16 and the Android 12L image are the same builds as in 0.3.2.3.
 
 ## What's new in 0.3.2.3
 
@@ -423,10 +431,10 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.2.3.dmg` | The app, including the Android 16 image |
+| `Kiln-0.3.3.dmg` | The app, including the Android 16 image |
 | `Kiln-KernelSU-v3.3.2-2b7eda54.Image` | The kernel with KernelSU built in, on the [kernelsu release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/kernelsu); Kiln downloads it when root with KernelSU is turned on |
-| `Kiln-Android-12L-1797870853.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`) |
-| `Kiln-0.3.2.3-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `Kiln-Android-12L-1797870853.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`; it stays on the [0.3.2.3 release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.3)) |
+| `Kiln-0.3.3-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
 | `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |
