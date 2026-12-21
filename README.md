@@ -153,7 +153,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Show the performance overlay | View > **Performance HUD** (⌥⌘F): off, compact, full |
 | Send what you do in one instance to the others | View > **Mirror Input to Other Instances** (⌥⌘M) |
 | Send an instance's network through a proxy | Instance settings > **Network** > **Proxy**. Paste `socks5://host:port:user:password` into **Host** |
-| Change the Mac's speakers or microphone while it runs | Device > **Sound Output** or **Microphone Input** in the player |
+| Change the Mac's speakers while it runs | Device > **Sound Output** in the player |
 | Receive an SMS | Device > **Receive SMS…** in the player |
 | Install a flashable zip, such as GApps | **Install Zip** in the launcher, with the instance stopped |
 | Open the recovery | **Recovery** in the launcher, with the instance stopped |
@@ -193,7 +193,7 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
   existing instance and click **Update Android** to move it to the new build. Its data stays.
 - The settings screen no longer locks while an instance runs. Sound output, microphone device, scroll direction, upscaling, minimum
   background use, Dock icon color and battery mode apply when you click **Save**. The other rows are greyed out, and a click on one says
-  it applies at the next start. In the instance window, Device > **Sound Output** and **Microphone Input** switch the Mac's devices.
+  it applies at the next start. In the instance window, Device > **Sound Output** switches the Mac's speakers.
 - Duplicate an instance (the launcher button, or `kilnctl duplicate`): a copy with its own adb port and phone identity.
 - Installing a GSI asks for the storage size first (64 GB and up, which leaves room for the grown system). `kilnctl gsi-fit` makes a GSI's
   system disk smaller.
