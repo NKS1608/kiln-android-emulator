@@ -3,13 +3,15 @@
 # 4f6bf47200d9, the guest's own config, release 6.12.81-4k-g4f6bf47200d9. Runs in the kiln-kernel-build image of the
 # colima profile "openmumu"; the kernel tree lives in the Docker volume kiln-kernel-src (a case-sensitive file system:
 # on the Mac's disk, files like xt_CONNMARK.h / xt_connmark.h overwrite each other).
-# Needs, in $KILN_KERNEL (default /Volumes/Expansion/Users/nks1608/Developer/kiln-kernel): config.gz and vmlinux.symvers
+# Needs, in $KILN_KERNEL (default $KILN_DEV_ROOT/kiln-kernel): config.gz and vmlinux.symvers
 # from the guest kernel, and refmods/modules/virt_wifi.ko (the image's own) to check the symbol versions against.
 # Output: $KILN_KERNEL/virt_wifi.ko
 set -euo pipefail
+. "$(cd "$(dirname "$0")/../../scripts" && pwd)/kiln-env.sh"
 S="$(cd "$(dirname "$0")" && pwd)"
-KK="${KILN_KERNEL:-/Volumes/Expansion/Users/nks1608/Developer/kiln-kernel}"
-export DOCKER_HOST="${DOCKER_HOST:-unix:///Volumes/Expansion/Users/nks1608/.colima/openmumu/docker.sock}"
+KK="${KILN_KERNEL:-$KILN_DEV_ROOT/kiln-kernel}"
+# colima keeps the openmumu profile in the user's home folder, the parent of the developer folder
+export DOCKER_HOST="${DOCKER_HOST:-unix://$(dirname "$KILN_DEV_ROOT")/.colima/openmumu/docker.sock}"
 mkdir -p "$KK/virt_wifi-src"
 cp "$S/virt_wifi.c" "$S/Kbuild" "$KK/virt_wifi-src/"
 docker volume create kiln-kernel-src >/dev/null

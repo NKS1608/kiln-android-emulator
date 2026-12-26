@@ -14,9 +14,10 @@
 #
 # Usage: scripts/build-qemu.sh [prefix]
 set -euo pipefail
+. "$(cd "$(dirname "$0")" && pwd)/kiln-env.sh"
 
 export MACOSX_DEPLOYMENT_TARGET=14.0
-DEV=/Volumes/Expansion/Users/nks1608/Developer
+DEV=$KILN_DEV_ROOT
 PREFIX=${1:-$DEV/kiln-deps}
 SRC=$PREFIX/src
 mkdir -p "$SRC" "$PREFIX/lib"
@@ -92,8 +93,9 @@ installed libSDL2-2.0.dylib || installed libSDL2.dylib || {
 }
 
 Q=$DEV/qemu-kiln
-[ -f "$Q/build-14/build.ninja" ] || (mkdir -p "$Q/build-14" && cd "$Q/build-14" && ../configure \
-  --python=/opt/homebrew/bin/python3.14 --target-list=aarch64-softmmu --enable-hvf --disable-docs --enable-sdl \
+# configured again when its Python is gone: the tree's venv points at Homebrew's, whose version changes (python@3.14 to 3.15)
+[ -f "$Q/build-14/build.ninja" ] && [ -x "$Q/build-14/pyvenv/bin/python3" ] || (mkdir -p "$Q/build-14" && cd "$Q/build-14" && ../configure \
+  --python=/opt/homebrew/bin/python3 --target-list=aarch64-softmmu --enable-hvf --disable-docs --enable-sdl \
   --enable-slirp --enable-zstd --disable-pvg --disable-capstone --disable-gnutls --disable-nettle --disable-gcrypt \
   --disable-png --disable-vnc --disable-libssh --disable-libusb --disable-rutabaga-gfx --disable-gtk --disable-curl \
   --disable-curses --disable-libudev --disable-sdl-image --disable-virglrenderer --disable-opengl --disable-spice \

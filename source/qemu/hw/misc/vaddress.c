@@ -24,6 +24,7 @@
 #include "hw/core/qdev-properties.h"
 #include "migration/vmstate.h"
 #include "hw/misc/vaddress.h"
+#include "hw/misc/vaddress-map.h"
 #include "qom/object.h"
 
 #define TYPE_VADDRESS "vaddress"
@@ -361,6 +362,7 @@ bool vaddress_host_map(uint64_t gpa, void *hva, uint64_t size, void *own, uint64
     VAddressBlock *b;
     VAddressHostMem *hm;
     g_autofree char *name = NULL;
+    uint64_t mapped;
 
     if (!s || gpa < s->mem_bar_gpa) {
         return false;
@@ -371,9 +373,21 @@ bool vaddress_host_map(uint64_t gpa, void *hva, uint64_t size, void *own, uint64
                       PRIx64 ": no free block there\n", size, gpa);
         return false;
     }
+    /*
+     * HVF maps whole host pages, so a gfxstream allocation of 4 KiB becomes one page: the rest of it is the allocation's
+     * own memory when the page fits inside it (vaddress-map.h). Otherwise the mapping is refused, not left unmapped.
+     */
+    mapped = vaddress_host_map_size(size, qemu_real_host_page_size(), b->size, (uintptr_t)hva, (uintptr_t)own,
+                                    own_size);
+    if (!mapped) {
+        error_report("vaddress: host map of 0x%" PRIx64 " bytes at gpa 0x%" PRIx64 " is not whole host pages, and the"
+                     " rest of a page is not inside the host allocation (0x%" PRIx64 " bytes at %p)", size, gpa,
+                     own_size, own);
+        return false;
+    }
     hm = VADDRESS_HOSTMEM(object_new(TYPE_VADDRESS_HOSTMEM));
     name = g_strdup_printf("vkmem[0x%" PRIx64 "]", b->offset);
-    memory_region_init_ram_ptr(&hm->mr, OBJECT(hm), "ram", size, hva);
+    memory_region_init_ram_ptr(&hm->mr, OBJECT(hm), "ram", mapped, hva);
     hm->own = own;
     hm->own_size = own_size;
     hm->fd = -1;
@@ -381,7 +395,7 @@ bool vaddress_host_map(uint64_t gpa, void *hva, uint64_t size, void *own, uint64
     object_unref(OBJECT(hm)); /* the child property holds it now */
     memory_region_add_subregion(&s->mem_mr, b->offset, &hm->mr);
     b->hostmem = hm;
-    b->map_size = size;
+    b->map_size = mapped;
     b->host_mapped = true;
     return true;
 }
@@ -397,9 +411,11 @@ void vaddress_host_unmap(uint64_t gpa, uint64_t size)
     b = va_find_block(s, gpa - s->mem_bar_gpa);
     /*
      * The renderer unmaps by address only. If the guest already freed its block and the offset was reused, this must not
-     * tear down the new owner (a live GL stream, say): only renderer memory of the size it mapped is ours to remove.
+     * tear down the new owner (a live GL stream, say): only renderer memory of the size it mapped is ours to remove. The
+     * size is compared as it was rounded to the host page when mapped (vaddress-map.h).
      */
-    if (b && b->hostmem && b->host_mapped && b->map_size == size) {
+    if (b && b->hostmem && b->host_mapped &&
+        b->map_size == vaddress_round_to_page(size, qemu_real_host_page_size())) {
         va_unmap_block(s, b);
     }
 }

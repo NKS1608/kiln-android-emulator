@@ -6,9 +6,9 @@
 
 <p align="center">An Android emulator for Macs with Apple Silicon, made for apps and games.</p>
 
-<p align="center"><code>0.3.3</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
+<p align="center"><code>0.3.4</code> · macOS 14 or later · Apple Silicon (M1 and later) · English and Português (Brasil)</p>
 
-<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.3"><b>Download Kiln 0.3.3</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
+<p align="center"><a href="https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.4"><b>Download Kiln 0.3.4</b></a> · <a href="https://ko-fi.com/nks1608">Support Kiln</a></p>
 
 ---
 
@@ -16,7 +16,7 @@
   <img src="assets/android-home.png" width="300" alt="Android 16 running in Kiln">
 </p>
 
-Kiln runs Android 16 in a window on your Mac. Android 12L is an optional download. Each instance behaves like a separate phone, with its own apps, settings
+Kiln runs Android 16 in a window on your Mac. Android 12L and Android TV are optional downloads. Each instance behaves like a separate phone, with its own apps, settings
 and device identity, and you can run several at once. Graphics run on your Mac's GPU, and games can be played with the
 keyboard, the mouse or a game controller.
 
@@ -27,6 +27,9 @@ keyboard, the mouse or a game controller.
 - Android 16, built by the Kiln project and included in the app. A new instance starts in about half a minute and
   opens directly on the home screen.
 - Android 12L (LineageOS 19.1) is a preview you download from the launcher when you want it: **New Instance with Another Android Version…**.
+- Android TV (LineageOS 23.2 with the TV launcher) is a preview you download the same way. An instance of it is a TV: no SIM card,
+  SMS or battery, and its models are real TVs.
+- Video that apps play (H.264 and HEVC) is decoded by your Mac's video hardware, on Android 16 and on the 12L preview.
 - Apps and games get OpenGL ES 3.1 and Vulkan, drawn by your Mac's GPU.
 - Install `.apk`, `.xapk`, `.apkm` and `.apks` files from the toolbar, or drop them on the window. Split APKs are
   combined for you.
@@ -63,6 +66,9 @@ keyboard, the mouse or a game controller.
 - Anti-aliasing in games, as on a phone: games such as PUBG Mobile at HD quality draw it correctly.
 - Refresh rates up to 180 Hz (180 Hz is experimental: the frame rate may drop). The screen's rate follows what is shown, as
   on phones with adaptive displays: a still screen slows down and a game gets the rate it runs at.
+- Macros: record what you do with the mouse and the keyboard in the player and play it back (the **Macros** menu).
+- A graphics backend for OpenGL ES games, per instance (instance settings > **Graphics backend**): **Vulkan** (the default) or **Metal**
+  (experimental). It changes how OpenGL ES calls reach your Mac's GPU; apps that use Vulkan directly are not affected.
 - Upscaling in the player: **MetalFX** or **FSR 1.0** enlarge the picture to the window with sharper detail, so an instance
   can run at a lower resolution (there is a 900p option) and still look good on a larger window.
 - A performance overlay (⌥⌘F): the frame rate and frame time, and in its full form a frame-time graph, 1% and 0.1% lows,
@@ -93,7 +99,7 @@ keyboard, the mouse or a game controller.
 
 ## Install
 
-1. Download `Kiln-0.3.3.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.3)
+1. Download `Kiln-0.3.4.dmg` from the [release page](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.4)
    and open it.
 2. Drag **Kiln** to **Applications**.
 3. Kiln is not notarized by Apple yet, so macOS asks for confirmation the first time. Right-click Kiln, choose
@@ -106,10 +112,9 @@ instance.
 
 ### Updating from an earlier version
 
-Quit your instances, then replace Kiln in Applications. Instances made with an earlier version show **Update** in the
-launcher. Select one while it is stopped and click **Update Android**: it gets the new Android and keeps its apps, data
-and accounts. The previous system is kept until you remove it with **Delete Previous System**, and **Go Back to
-Previous System** restores it if something goes wrong.
+Quit your instances, then replace Kiln in Applications. The first time you start an instance made with an earlier version, Kiln
+updates its Android to the one it carries, keeps its apps, data and accounts, and deletes the old system once the new one has
+started. **Go Back to Previous System** restores the old one until then. An instance that is running is not touched.
 
 The first time a game opens after an update, it may take longer to load once.
 
@@ -177,6 +182,39 @@ messaging and the setup wizard. Always-on display, hotspot, tethering and castin
 | Collect logs for a bug report | **Error Report** in the launcher |
 
 `kilnctl` is at `/Applications/Kiln.app/Contents/Helpers/kilnctl`. Run it without arguments to see its commands.
+
+## What's new in 0.3.4
+
+- **Android updates by itself when an instance starts.** If Kiln has a newer Android than the one an instance runs, it updates the
+  instance first and keeps its apps, data and accounts. When the new Android has started, the old system is deleted, and so is the
+  shared base it used (about 2 GB for the Android 16). A newer Android reaches Kiln with a new version of the app or as a download
+  from the update banner; getting the download is the only step you choose. **Go Back to Previous System** works until the
+  new Android has started once. An instance you went back on is not updated again by itself.
+- **The shared base of an Android build no longer takes a second copy.** A new instance leans on a read-only copy of the system
+  disk, which is now a clone of the image's own disk (on the same APFS volume) and stays compressed: about 1 GB instead of 1.8 GB for
+  the Android 16. Starting from it took the same time and CPU as before.
+- **Android TV preview.** Download it from **New Instance with Another Android Version…**. Instances of it have no SIM card, SMS or
+  battery, and the model list is real TVs.
+- **Video is decoded on the Mac.** H.264 and HEVC go through your Mac's video hardware instead of the CPU of Android. On NIKKE's
+  recruit screen the Android used 66.6% of a vCPU instead of 96.5%, and the Mac used 130% of a core in total instead of 153%.
+- **Macros.** Record and play mouse and keyboard input in the player.
+- **Metal as a graphics backend (experimental).** OpenGL ES games can run on Metal instead of Vulkan. Genshin Impact and NIKKE ran at
+  60 fps on Metal in our tests. Vulkan stays the default.
+- **Android 12L got a recovery.** **Install Zip** works as on the 16, `/data` is made at the size you choose, and there is no longer
+  a Virtual SD Card in it. The 12L has one system slot now, as the 16.
+- Fixed: the microphone stopped working after a while (issue #9). macOS stops an audio engine by itself when the input device
+  changes (a Bluetooth headset, the default device, sleep); Kiln now opens the microphone again within about two seconds.
+- Fixed: the radio (16) and Bluetooth (12L) services used a whole virtual CPU while no player window was open.
+- Fixed: Bluetooth did not come back when the player's window opened after Android had started.
+- Fixed: a long instance name or a deep folder could stop the instance from starting (a socket's path has a 103-byte limit on macOS).
+- Fixed: a file the guest refuses to take now fails at once instead of hanging, and does not spoil the next transfer.
+- The boot animation fills the screen with its dark background, with no black borders around it.
+- The keys of an Android 16 instance's `/data` live on their own disk now, and the system disk is a thin layer on the shared base.
+  Instances made before 0.3.4 move over the first time they start.
+- A review of the graphics code that decodes what apps send fixed bounds on guest-sized replies, queues that could grow without
+  limit, a short write on the renderer's socket and the owner of a graphics buffer.
+
+The Android 16 build is new, and the Android 12L build is newer than the one of 0.3.3.
 
 ## What's new in 0.3.3
 
@@ -372,7 +410,8 @@ Generic System Images from phone makers (One UI and similar) can fail to boot.
 - Kiln is not notarized, so macOS asks for confirmation the first time it opens.
 - Apps that require Play Integrity or device certification do not run, and some apps can detect that they are in an
   emulator. Signing in to a Google account has not been fully tested.
-- Android 16 is the only version available. More versions are planned.
+- Android 12L and Android TV are previews. On Android TV, remote-control input and audio are not tested, and neither is **Update Android** on a TV instance.
+- **Update Android** on a 12L instance made before 0.3.3 is not tested. If Kiln says it cannot be updated in place, the instance keeps working as it was.
 - Calls and sending SMS are not supported; SMS can be received. Bluetooth is virtual and cannot pair with real devices.
 - A file put in the Mac's DCIM, Movies or Music while Android runs shows in galleries after the next start; file
   managers see it at once.
@@ -388,7 +427,8 @@ Generic System Images from phone makers (One UI and similar) can fail to boot.
 - The Android reports OpenGL ES 3.2 and the Android Extension Pack, but Kiln's graphics engine is OpenGL ES 3.1 and has no geometry
   shaders: an app that really needs a 3.2 context or those shaders in OpenGL will not work. Vulkan is not affected.
 - OpenGL ES games can drop below 60 fps in their heaviest scenes, and Genshin Impact's menu can be slow on an OpenGL ES
-  profile. Vulkan profiles, such as Adreno 740, are usually smoother.
+  profile. Vulkan profiles, such as Adreno 740, are usually smoother. The Metal backend is another way to run OpenGL ES games: try it
+  if one runs badly. It has no geometry shaders, and the first time a game compiles its shaders it takes longer than on Vulkan.
 - Genshin Impact on an OpenGL ES profile may close after a long session. Vulkan profiles are not affected.
 - A GSI's adb cannot be used. Use **Shell** in the launcher instead.
 - The storage size is set once, before the instance's first start.
@@ -431,10 +471,11 @@ any mobile operator or any device maker named here.
 
 | File | Contents |
 | --- | --- |
-| `Kiln-0.3.3.dmg` | The app, including the Android 16 image |
+| `Kiln-0.3.4.dmg` | The app, including the Android 16 image |
 | `Kiln-KernelSU-v3.3.2-2b7eda54.Image` | The kernel with KernelSU built in, on the [kernelsu release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/kernelsu); Kiln downloads it when root with KernelSU is turned on |
-| `Kiln-Android-12L-1797870853.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`; it stays on the [0.3.2.3 release](https://github.com/NKS1608/kiln-android-emulator/releases/tag/v0.3.2.3)) |
-| `Kiln-0.3.3-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
+| `Kiln-Android-12L-1798232689.zip` | The Android 12L image Kiln downloads on demand (listed in `update.json`) |
+| `Kiln-Android-TV-1798239889.zip` | The Android TV image Kiln downloads on demand (listed in `update.json`) |
+| `Kiln-0.3.4-app.zip`, `update.json`, `update.json.sig` | What Kiln's own update check reads: the app without the Android image, and a signed description of the release |
 | `SHA256SUMS.txt` | Checksums of the disk image and the app zip |
 | `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `OFFER.txt` | Licensing |
 | `source/` (in this repository) | Source code of the open-source components |

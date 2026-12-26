@@ -37,5 +37,8 @@ grep -q "vaddress-test" "$Q/tests/qtest/meson.build" ||
   sed -i '' "s/^qtests_aarch64 = \\\\\$/qtests_aarch64 = \\\\\n  (config_all_devices.has_key('CONFIG_VADDRESS') and config_all_devices.has_key('CONFIG_ARM_VIRT') ? ['vaddress-test'] : []) + \\\\/" "$Q/tests/qtest/meson.build"
 grep -q "test-vaddress-ring" "$Q/tests/unit/meson.build" ||
   sed -i '' "s/^  'test-int128': \[\],\$/  'test-int128': [],\n  # all code tested by test-vaddress-ring is inside vaddress-ring.h\n  'test-vaddress-ring': [],/" "$Q/tests/unit/meson.build"
+grep -q "test-vaddress-map" "$Q/tests/unit/meson.build" ||
+  sed -i '' "s/^  'test-vaddress-ring': \[\],\$/  'test-vaddress-ring': [],\n  # the host-page rounding of vaddress_host_map, in vaddress-map.h\n  'test-vaddress-map': [],/" "$Q/tests/unit/meson.build"
 grep -q "vaddress-test" "$Q/tests/qtest/meson.build"
 grep -q "test-vaddress-ring" "$Q/tests/unit/meson.build"
+grep -q "test-vaddress-map" "$Q/tests/unit/meson.build"

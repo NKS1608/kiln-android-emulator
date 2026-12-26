@@ -13,10 +13,12 @@
 #define HW_MISC_KILN_RENDERD_H
 
 #include <errno.h>
+#include <poll.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 #define KRD_VERSION 1
 
@@ -46,42 +48,57 @@ static_assert(sizeof(KrdMsg) == 24, "KrdMsg is wire format");
 _Static_assert(sizeof(KrdMsg) == 24, "KrdMsg is wire format");
 #endif
 
-/* Sends one message, with fd unless it is -1; flags as for sendmsg (MSG_DONTWAIT). Returns 0, or -1 with errno set. */
+/*
+ * Sends one message, with fd unless it is -1; flags as for sendmsg. Returns 0 once all 24 bytes are out. Returns -1 with
+ * errno set when nothing was written (EAGAIN on a non-blocking socket). A write the socket takes only in part is finished
+ * here, waiting for room if the socket is full: a part-written frame would desynchronise the stream for good.
+ */
 static inline int krd_send(int sock, const KrdMsg *m, int fd, int flags)
 {
-    union {
-        struct cmsghdr h;
-        char buf[CMSG_SPACE(sizeof(int))];
-    } ctl;
-    struct iovec iov = { (void *)m, sizeof(*m) };
-    struct msghdr mh;
-    ssize_t n;
+    const char *p = (const char *)m;
+    size_t off = 0;
 
-    memset(&mh, 0, sizeof(mh));
-    mh.msg_iov = &iov;
-    mh.msg_iovlen = 1;
-    if (fd >= 0) {
-        memset(&ctl, 0, sizeof(ctl));
-        mh.msg_control = ctl.buf;
-        mh.msg_controllen = sizeof(ctl.buf);
-        CMSG_FIRSTHDR(&mh)->cmsg_level = SOL_SOCKET;
-        CMSG_FIRSTHDR(&mh)->cmsg_type = SCM_RIGHTS;
-        CMSG_FIRSTHDR(&mh)->cmsg_len = CMSG_LEN(sizeof(int));
-        memcpy(CMSG_DATA(CMSG_FIRSTHDR(&mh)), &fd, sizeof(int));
+    while (off < sizeof(*m)) {
+        union {
+            struct cmsghdr h;
+            char buf[CMSG_SPACE(sizeof(int))];
+        } ctl;
+        struct iovec iov = { (void *)(p + off), sizeof(*m) - off };
+        struct msghdr mh;
+        ssize_t n;
+
+        memset(&mh, 0, sizeof(mh));
+        mh.msg_iov = &iov;
+        mh.msg_iovlen = 1;
+        if (off == 0 && fd >= 0) { /* the fd rides with the first byte only */
+            memset(&ctl, 0, sizeof(ctl));
+            mh.msg_control = ctl.buf;
+            mh.msg_controllen = sizeof(ctl.buf);
+            CMSG_FIRSTHDR(&mh)->cmsg_level = SOL_SOCKET;
+            CMSG_FIRSTHDR(&mh)->cmsg_type = SCM_RIGHTS;
+            CMSG_FIRSTHDR(&mh)->cmsg_len = CMSG_LEN(sizeof(int));
+            memcpy(CMSG_DATA(CMSG_FIRSTHDR(&mh)), &fd, sizeof(int));
+        }
+        n = sendmsg(sock, &mh, off == 0 ? flags : 0);
+        if (n > 0) {
+            off += n;
+        } else if (n < 0 && errno == EAGAIN && off > 0) {
+            struct pollfd pf = { sock, POLLOUT, 0 };
+            poll(&pf, 1, -1);
+        } else if (n < 0 && errno != EINTR) {
+            return -1;
+        } else if (n == 0) {
+            errno = EPIPE;
+            return -1;
+        }
     }
-    do {
-        n = sendmsg(sock, &mh, flags);
-    } while (n < 0 && errno == EINTR);
-    if (n == (ssize_t)sizeof(*m)) {
-        return 0;
-    }
-    if (n >= 0) {
-        errno = EMSGSIZE; /* a short write of 24 bytes on a stream socket: the peer is going away */
-    }
-    return -1;
+    return 0;
 }
 
-/* Receives one message (blocking); *fd is the fd that came with it, or -1. Returns 1, 0 at end of stream, -1 on error. */
+/*
+ * Receives one message (blocking); *fd is the fd that came with it, or -1. Returns 1, 0 at end of stream, -1 on error. A
+ * message cut short by the end of the stream is end of stream, and the fd that came with it is closed.
+ */
 static inline int krd_recv(int sock, KrdMsg *m, int *fd)
 {
     union {
@@ -104,11 +121,20 @@ static inline int krd_recv(int sock, KrdMsg *m, int *fd)
     } while (n < 0 && errno == EINTR);
     for (c = CMSG_FIRSTHDR(&mh); n > 0 && c; c = CMSG_NXTHDR(&mh, c)) {
         if (c->cmsg_level == SOL_SOCKET && c->cmsg_type == SCM_RIGHTS) {
+            if (*fd >= 0) {
+                close(*fd); /* a second fd in one message: keep only the last, as before */
+            }
             memcpy(fd, CMSG_DATA(c), sizeof(int));
         }
     }
     if (n == (ssize_t)sizeof(*m)) {
         return 1;
+    }
+    if (*fd >= 0) {
+        const int err = errno;
+        close(*fd);
+        *fd = -1;
+        errno = err;
     }
     if (n >= 0) {
         return 0; /* end of stream, or a message cut short by it */

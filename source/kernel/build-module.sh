@@ -3,12 +3,13 @@
 # 4f6bf47200d9, release 6.12.81-4k-g4f6bf47200d9), for the Android 12L image, whose kit loads it (the 16 image builds them inside its
 # kernel build). Usage: kernel/build-module.sh <module>. Same environment as
 # kernel/virt_wifi/build.sh: the kiln-kernel-build image, the kernel tree in the Docker volume kiln-kernel-src, and config.gz and
-# vmlinux.symvers of the guest kernel in $KILN_KERNEL (default /Volumes/Expansion/Users/nks1608/Developer/kiln-kernel).
+# vmlinux.symvers of the guest kernel in $KILN_KERNEL (default $KILN_DEV_ROOT/kiln-kernel).
 # Output: $KILN_KERNEL/<module>.ko
 set -euo pipefail
+. "$(cd "$(dirname "$0")/../scripts" && pwd)/kiln-env.sh"
 MOD=${1:?module directory, e.g. kiln_cpufreq}
 S="$(cd "$(dirname "$0")" && pwd)"/"$MOD"
-KK="${KILN_KERNEL:-/Volumes/Expansion/Users/nks1608/Developer/kiln-kernel}"
+KK="${KILN_KERNEL:-$KILN_DEV_ROOT/kiln-kernel}"
 rm -rf "$KK/$MOD-src"; mkdir -p "$KK/$MOD-src"
 cp "$S"/*.c "$S"/*.h "$S/Kbuild" "$KK/$MOD-src/" 2>/dev/null || cp "$S"/*.c "$S/Kbuild" "$KK/$MOD-src/"
 docker image inspect kiln-kernel-build >/dev/null 2>&1 || docker build -q -t kiln-kernel-build -f "$S/../../Dockerfile" "$S/../.."
